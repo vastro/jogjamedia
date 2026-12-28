@@ -1,0 +1,7 @@
+# Berkas sistem operasi
+.DS_Store
+Thumbs.db
+
+# Log & konfigurasi lokal
+*.log
+.env
