@@ -41,9 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buat Akun Admin — jogjamedia.id</title>
-<link rel="icon" type="image/svg+xml" href="<?= u('assets/img/favicon.svg') ?>">
-<link rel="stylesheet" href="<?= u('assets/css/style.css') ?>">
-<link rel="stylesheet" href="<?= u('assets/css/admin.css') ?>">
+<?= tag_favicon() ?>
+<link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
+<?= style_tema() ?>
 </head>
 <body class="admin">
 

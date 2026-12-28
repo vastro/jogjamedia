@@ -12,11 +12,12 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
     $pending = (int)$st->fetchColumn();
 
     $menu = [
-        'dashboard' => ['index.php', 'Dashboard', '&#9635;'],
-        'berita'    => ['berita.php', 'Kelola Berita', '&#9998;'],
-        'kategori'  => ['kategori.php', 'Kategori', '&#9737;'],
-        'komentar'  => ['komentar.php', 'Komentar', '&#9993;'],
-        'akun'      => ['akun.php', 'Akun', '&#128100;'],
+        'dashboard'  => ['index.php', 'Dashboard', '&#9635;'],
+        'berita'     => ['berita.php', 'Kelola Berita', '&#9998;'],
+        'kategori'   => ['kategori.php', 'Kategori', '&#9737;'],
+        'komentar'   => ['komentar.php', 'Komentar', '&#9993;'],
+        'akun'       => ['akun.php', 'Akun', '&#128100;'],
+        'pengaturan' => ['pengaturan.php', 'Pengaturan', '&#9881;'],
     ];
 
     $aktif_kelas = static fn(string $key): string => $key === $menu_aktif ? ' class="aktif"' : '';
@@ -27,16 +28,17 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= esc($judul) ?> — Admin jogjamedia.id</title>
-<link rel="icon" type="image/svg+xml" href="<?= u('assets/img/favicon.svg') ?>">
-<link rel="stylesheet" href="<?= u('assets/css/style.css') ?>">
-<link rel="stylesheet" href="<?= u('assets/css/admin.css') ?>">
+<?= tag_favicon() ?>
+<link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">
+<?= style_tema() ?>
 </head>
 <body class="admin">
 <div class="susunan-admin">
 
   <aside class="sidebar-admin">
     <a class="logo-admin" href="<?= u('admin/index.php') ?>">
-      <span class="kotak">JM</span>
+      <?= logo_situs(38, 10) ?>
       <span class="nama">jogjamedia<span>.id</span></span>
     </a>
     <div class="sub-logo">Panel Administrator</div>
@@ -58,6 +60,11 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
       <a href="<?= u('admin/akun.php') ?>"<?= $aktif_kelas('akun') ?>>
         <span>&#128100;</span> Akun
       </a>
+      <?php if (($user['role'] ?? '') === 'admin'): ?>
+      <a href="<?= u('admin/pengaturan.php') ?>"<?= $aktif_kelas('pengaturan') ?>>
+        <span>&#9881;</span> Pengaturan
+      </a>
+      <?php endif; ?>
       <div class="grup">Situs</div>
       <a href="<?= u() ?>" target="_blank" rel="noopener"><span>&#10148;</span> Lihat Portal</a>
       <a href="<?= u('admin/login.php') ?>"><span>&#8689;</span> Halaman Login</a>
@@ -88,9 +95,9 @@ function admin_ekor(array $skrip_tambahan = []): void
   </main>
 </div>
 <?php foreach ($skrip_tambahan as $skrip): ?>
-<script src="<?= u($skrip) ?>"></script>
+<script src="<?= asset($skrip) ?>"></script>
 <?php endforeach; ?>
-<script src="<?= u('assets/js/admin.js') ?>"></script>
+<script src="<?= asset('assets/js/admin.js') ?>"></script>
 </body>
 </html>
 <?php

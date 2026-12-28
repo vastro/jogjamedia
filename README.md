@@ -18,6 +18,9 @@ dan validasi unggahan gambar, sehingga cukup aman untuk latihan/proyek nyata ska
 | Pencarian | `pencarian.php` | Cari judul/ringkasan/isi/tags + pagination |
 | Tentang | `tentang.php` | Profil, redaksi, pedoman media siber, kontak |
 
+Meta SEO (judul, deskripsi, keywords, Open Graph), logo, favicon, dan warna tema
+portal diambil dari **Pengaturan Situs** di dashboard — bisa diubah tanpa menyentuh kode.
+
 ### Dashboard admin (`/admin/`)
 | Menu | File | Keterangan |
 |---|---|---|
@@ -30,6 +33,7 @@ dan validasi unggahan gambar, sehingga cukup aman untuk latihan/proyek nyata ska
 | Kategori | `admin/kategori.php` | Tambah/edit/hapus kategori (terproteksi jika masih ada berita) |
 | Komentar | `admin/komentar.php` | Tab pending/disetujui/ditolak, setujui/tolak/hapus |
 | Akun | `admin/akun.php` | Daftar akun; admin: tambah/hapus akun; semua pengguna: ubah password sendiri |
+| Pengaturan Situs | `admin/pengaturan.php` | **Logo utama & favicon** (unggahan, pratinjau, reset default), **warna tema** (pemilih warna dengan pratinjau langsung), **SEO** (judul, deskripsi, keywords). Khusus administrator |
 | Unggah Gambar Editor | `admin/upload-gambar.php` | Endpoint JSON untuk gambar di dalam isi berita (validasi MIME, maks 5 MB) |
 
 ---
@@ -81,6 +85,7 @@ jogjamedia/
 │   ├── lupa-password.php       # Reset password (verifikasi username + email)
 │   ├── buat-akun.php           # Registrasi akun baru
 │   ├── akun.php                # Kelola akun + ubah password sendiri
+│   ├── pengaturan.php          # Pengaturan situs: logo, favicon, warna, SEO
 │   ├── upload-gambar.php       # Endpoint unggah gambar editor (JSON)
 │   ├── berita.php              # Daftar + aksi
 │   ├── berita-form.php         # Tulis/edit (editor teks kaya) + upload cover
@@ -97,6 +102,7 @@ jogjamedia/
 │   ├── fungsi.php       # Helper: tanggal Indonesia, slug, query, keamanan
 │   └── tampilan.php     # Header/ticker/footer/kartu bersama
 ├── sql/jogjamedia.sql   # Dump database lengkap + data contoh
+├── sql/migrasi-pengaturan.sql  # Migrasi tabel pengaturan untuk instalasi lama
 ├── uploads/             # Cover berita (gambar contoh ter-include)
 ├── index.php, artikel.php, kategori.php, pencarian.php, tentang.php
 └── README.md
@@ -108,12 +114,19 @@ jogjamedia/
 - **kategori** — rubrik berita (slug unik)
 - **berita** — artikel (FK kategori & admin, status draft/publish, flag headline/sorotan, views)
 - **komentar** — komentar pengunjung (status pending/disetujui/ditolak)
+- **pengaturan** — key-value pengaturan situs (logo, favicon, warna tema, SEO)
+
+> Meng-upgrade instalasi lama? Jalankan `sql/migrasi-pengaturan.sql` sekali
+> (aman dijalankan ulang). Bila tabel belum ada, portal tetap berjalan dengan
+> pengaturan default.
 
 ## Catatan Keamanan (untuk produksi)
 
 - Semua query memakai **prepared statement** — bebas SQL injection.
 - Output HTML di-escape lewat `esc()` — bebas XSS dari data pengguna.
-- Upload gambar divalidasi **MIME asli** (finfo), bukan ekstensi, dibatasi 5 MB.
+- Upload gambar divalidasi **MIME asli** (finfo), bukan ekstensi, dibatasi 5 MB
+  (logo maks 2 MB, favicon maks 1 MB). SVG unggahan dibersihkan dari
+  `<script>`, atribut event, dan href berbahaya (`sanitasi_svg()`).
 - HTML dari editor isi berita dibersihkan **daftar putih tag & atribut**
   (`bersihkan_html()` berbasis DOMDocument) sebelum disimpan dan ditampilkan.
 - Halaman **Buat Akun** bersifat publik sesuai permintaan; untuk produksi serius,

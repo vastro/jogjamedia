@@ -166,7 +166,7 @@ admin_kepala($berita ? 'Edit Berita' : 'Tulis Berita Baru', 'berita');
         </div>
         <div class="editor-area" contenteditable="true" aria-label="Isi berita"></div>
         <textarea class="editor-sumber" aria-label="Kode HTML isi berita" spellcheck="false"></textarea>
-        <div class="editor-hitung"><span>Format kaya: tebal, miring, judul, daftar, kutipan, tautan, dan gambar.</span><span class="nilai"></span></div>
+        <div class="editor-hitung"><span>Format kaya: tebal, miring, judul, daftar, kutipan, tautan, dan gambar.</span> <span class="nilai"></span></div>
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
       </div>
       <textarea name="isi" id="isi" hidden></textarea>

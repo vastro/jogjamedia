@@ -160,6 +160,29 @@ LOCK TABLES `komentar` WRITE;
 INSERT INTO `komentar` VALUES (1,1,'Bagas Prakoso','bagas.p@mail.com','Akhirnya Malioboro jadi lebih nyaman! Semoga pedagangnya juga ditempatkan lebih rapi ya.','disetujui','2026-12-27 02:45:33'),(2,1,'Sinta Wulandari','sinta.w@mail.com','Baru lewat tadi malam, lampu hiasnya keren banget. Sukses jogjamedia!','disetujui','2026-12-27 19:45:33'),(3,1,'Hendra Kusuma',NULL,'Tolong juga dibenahi trotoar depan stasiun ya, sering gelap di malam hari.','disetujui','2026-12-27 16:45:33'),(4,4,'Tri Anjani','anjani.t@mail.com','Senang dengar kabar LRT makin sering, mudah-mudahan tarif integrasinya segera jalan.','disetujui','2026-12-27 19:15:33'),(5,5,'Yoga Permana','yoga.p@mail.com','Tadi siang lewat jalan yang terendam, macet total. Semoga poskonya aktif.','disetujui','2026-12-27 22:15:33'),(6,5,'Rina Mardhatillah','rina.m@mail.com','Mohon info zona rawan banjir dipetakan di situs biar warga tahu.','pending','2026-12-27 21:15:33'),(7,8,'Agus Setiadi','agus.s@mail.com','Pantai Sepuluh ini menarik! Reservasi tiket online-nya gampang nggak?','disetujui','2026-12-27 09:45:33'),(8,8,'Dewi Larasati','dewi.l@mail.com','Liburan akhir tahun pilih pantai karst Gunungkidul memang paling worth it.','disetujui','2026-12-27 18:45:33'),(9,10,'Mamat Kopisenja',NULL,'Kopinya memang juara, tempatnya adem, cocok buat WFH. Rekomendasi!','disetujui','2026-12-27 08:15:33'),(10,13,'Wulan Sari','wulan.s@mail.com','Wayang kulit lima hari berturut-turut? Wajib nonton semuanya!','disetujui','2026-12-27 14:15:33'),(11,13,'Bimo Ariyanto','bimo.a@mail.com','Kelas wayang gratis untuk pelajar itu gagasan bagus, kader seni harus dijaga.','pending','2026-12-27 12:15:33'),(12,17,'Lila Anggraini','lila.a@mail.com','Batik tulis Jogja memang paling halus. Semoga ekspornya terus naik.','disetujui','2026-12-27 16:15:33'),(13,19,'Fajar Ramadhan','fajar.r@mail.com','Sudah daftar 42K! Rute lewat Tugu dan Kraton bakal seru banget.','disetujui','2026-12-27 04:15:33'),(14,19,'Komunitas Lari Jogja','info@larijogja.id','Kami bawa 40 pelari dari komunitas. Semua jalur medis lengkap ya panitia!','pending','2026-12-27 19:45:33'),(16,16,'Tester Bot','tester@example.com','Uji coba komentar dari curl.','disetujui','2026-12-28 01:41:33');
 /*!40000 ALTER TABLE `komentar` ENABLE KEYS */;
 UNLOCK TABLES;
+--
+-- Table structure for table `pengaturan`
+--
+
+DROP TABLE IF EXISTS `pengaturan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pengaturan` (
+  `kunci` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nilai` text COLLATE utf8mb4_unicode_ci,
+  PRIMARY KEY (`kunci`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pengaturan`
+--
+
+LOCK TABLES `pengaturan` WRITE;
+/*!40000 ALTER TABLE `pengaturan` DISABLE KEYS */;
+INSERT INTO `pengaturan` VALUES ('logo',''),('favicon',''),('warna_utama','#d81b2a'),('warna_gelap','#a01220'),('seo_judul','jogjamedia.id — Berita Jogja Terkini & Terpercaya'),('seo_deskripsi','Portal berita Yogyakarta terkini: peristiwa, wisata, kuliner, budaya, ekonomi, dan olahraga di Jogja.'),('seo_keywords','berita jogja, yogyakarta, wisata jogja, kuliner jogja, budaya jogja, peristiwa jogja');
+/*!40000 ALTER TABLE `pengaturan` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

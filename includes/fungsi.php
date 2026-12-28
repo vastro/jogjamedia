@@ -265,6 +265,144 @@ function buat_akun(string $nama, string $username, string $email, string $passwo
     $st->execute([$nama, $username, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
 }
 
+/* ------------------------------ Pengaturan situs ------------------------------ */
+
+/** Nilai bawaan pengaturan situs (dipakai bila belum diubah / tabel belum dimigrasi). */
+const PENGATURAN_DEFAULT = [
+    'logo'          => '',
+    'favicon'       => '',
+    'warna_utama'   => '#d81b2a',
+    'warna_gelap'   => '#a01220',
+    'seo_judul'     => 'jogjamedia.id — Berita Jogja Terkini & Terpercaya',
+    'seo_deskripsi' => 'Portal berita Yogyakarta terkini: peristiwa, wisata, kuliner, budaya, ekonomi, dan olahraga di Jogja.',
+    'seo_keywords'  => 'berita jogja, yogyakarta, wisata jogja, kuliner jogja, budaya jogja, peristiwa jogja',
+];
+
+/** Semua pengaturan situs: nilai database menimpa default (cache per permintaan). */
+function pengaturan_semua(): array
+{
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    $cache = PENGATURAN_DEFAULT;
+    try {
+        $rows = db()->query('SELECT kunci, nilai FROM pengaturan')->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($rows as $k => $v) {
+            if (array_key_exists($k, $cache) && (string)$v !== '') $cache[$k] = (string)$v;
+        }
+    } catch (Throwable $e) {
+        // Tabel pengaturan belum ada (instalasi lama tanpa migrasi): pakai default.
+    }
+    return $cache;
+}
+
+/** Baca satu pengaturan; nilai kosong jatuh ke default bawaan. */
+function pengaturan(string $kunci): string
+{
+    return pengaturan_semua()[$kunci] ?? '';
+}
+
+/** Simpan beberapa pasangan kunci => nilai (portabel MySQL & SQLite untuk uji). */
+function simpan_pengaturan(array $pasangan): void
+{
+    $upd = db()->prepare('UPDATE pengaturan SET nilai = ? WHERE kunci = ?');
+    $ins = db()->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?, ?)');
+    foreach ($pasangan as $k => $v) {
+        $upd->execute([(string)$v, (string)$k]);
+        if ($upd->rowCount() === 0) $ins->execute([(string)$k, (string)$v]);
+    }
+}
+
+/** Validasi kode warna hex (#rgb / #rrggbb); kembalikan bentuk kanonis atau null. */
+function warna_hex_aman(?string $hex): ?string
+{
+    $hex = trim((string)$hex);
+    if (preg_match('/^#([0-9a-fA-F]{6})$/', $hex, $m)) return '#' . strtolower($m[1]);
+    if (preg_match('/^#([0-9a-fA-F]{3})$/', $hex, $m)) {
+        $e = $m[1];
+        return '#' . strtolower($e[0] . $e[0] . $e[1] . $e[1] . $e[2] . $e[2]);
+    }
+    return null;
+}
+
+/** Halaman khusus administrator: editor dialihkan ke dashboard dengan pesan. */
+function wajib_peran_admin(): void
+{
+    if ((admin_aktif()['role'] ?? '') !== 'admin') {
+        flash_set('Hanya administrator yang dapat membuka Pengaturan Situs.');
+        redirect(u('admin/index.php'));
+    }
+}
+
+/** Tag <style> kecil penimpa warna tema dari pengaturan (kosong bila masih default). */
+function style_tema(): string
+{
+    $p = pengaturan_semua();
+    $utama = warna_hex_aman($p['warna_utama']);
+    $gelap = warna_hex_aman($p['warna_gelap']);
+    if (!$utama && !$gelap) return '';
+    $css = ':root{';
+    if ($utama) $css .= "--brand:{$utama};";
+    if ($gelap) $css .= "--brand-dark:{$gelap};";
+    $css .= '}';
+    return '<style>' . $css . '</style>';
+}
+
+/** Tag <link rel="icon"> sesuai pengaturan favicon (default: SVG bawaan). */
+function tag_favicon(): string
+{
+    $fav = pengaturan('favicon');
+    if ($fav === '') {
+        return '<link rel="icon" type="image/svg+xml" href="' . u('assets/img/favicon.svg') . '">';
+    }
+    $tipe = [
+        'svg' => 'image/svg+xml', 'ico' => 'image/x-icon', 'png' => 'image/png',
+        'gif' => 'image/gif', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp',
+    ][strtolower(pathinfo($fav, PATHINFO_EXTENSION))] ?? 'image/png';
+    return '<link rel="icon" type="' . $tipe . '" href="' . u($fav) . '">';
+}
+
+/** Logo situs: gambar unggahan bila ada, selain itu kotak inisial "JM". */
+function logo_situs(int $ukuran = 46, int $radius = 12): string
+{
+    $logo = pengaturan('logo');
+    if ($logo !== '') {
+        return '<img src="' . u($logo) . '" alt="Logo situs" style="max-height:' . $ukuran
+            . 'px;width:auto;max-width:' . ($ukuran * 4) . 'px;object-fit:contain;border-radius:' . $radius . 'px">';
+    }
+    return '<span class="kotak">JM</span>';
+}
+
+/** Bersihkan berkas SVG unggahan: buang <script>, foreignObject, atribut event, dan href berbahaya. */
+function sanitasi_svg(string $path): bool
+{
+    $isi = @file_get_contents($path);
+    if ($isi === false || stripos($isi, '<svg') === false) return false;
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $ok = $doc->loadXML($isi);
+    libxml_clear_errors();
+    if (!$ok) return false; // XML tidak valid: tolak berkasnya
+
+    foreach (['script', 'foreignObject'] as $tag) {
+        $list = $doc->getElementsByTagName($tag);
+        for ($i = $list->length - 1; $i >= 0; $i--) {
+            $el = $list->item($i);
+            $el->parentNode->removeChild($el);
+        }
+    }
+    foreach (iterator_to_array($doc->getElementsByTagName('*')) as $el) {
+        for ($i = $el->attributes->length - 1; $i >= 0; $i--) {
+            $a = $el->attributes->item($i);
+            $nama = strtolower($a->nodeName);
+            if (str_starts_with($nama, 'on')
+                || ($nama === 'href' && preg_match('/^\s*(javascript|data)\s*:/i', $a->nodeValue))) {
+                $el->removeAttributeNode($a);
+            }
+        }
+    }
+    return file_put_contents($path, $doc->saveXML()) !== false;
+}
+
 /* ------------------------------ Query berita ------------------------------ */
 
 const KOLOM_BERITA = 'b.id, b.judul, b.slug, b.ringkasan, b.isi, b.cover, b.tags, b.status, b.headline, b.featured, b.views, b.kategori_id, b.published_at, b.created_at, k.nama AS kategori, k.slug AS kategori_slug, a.nama AS penulis';

@@ -10,6 +10,7 @@ require_once __DIR__ . '/fungsi.php';
  */
 function portal_kepala(?string $judul = null, ?string $deskripsi = null, string $url_untuk_meta = ''): void
 {
+    $peng = pengaturan_semua();
     $kategori_nav = q_semua_kategori();
     $ticker = q_berita('', 'b.published_at DESC', [], '6');
     $uri = $_SERVER['REQUEST_URI'] ?? '';
@@ -21,16 +22,28 @@ function portal_kepala(?string $judul = null, ?string $deskripsi = null, string 
             || str_starts_with($uri, $href . '%3F');
         return $cocok ? ' class="aktif"' : '';
     };
+    $meta_judul     = $judul ?: $peng['seo_judul'];
+    $meta_deskripsi = $deskripsi ?: $peng['seo_deskripsi'];
+    $meta_url       = $url_untuk_meta !== '' ? url_absolut($url_untuk_meta) : url_absolut();
     ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= $judul ? esc($judul) . ' | jogjamedia.id' : 'jogjamedia.id — Berita Jogja Terkini & Terpercaya' ?></title>
-<meta name="description" content="<?= esc($deskripsi ?? 'Portal berita Yogyakarta terkini: peristiwa, wisata, kuliner, budaya, ekonomi, dan olahraga di Jogja.') ?>">
-<link rel="icon" type="image/svg+xml" href="<?= u('assets/img/favicon.svg') ?>">
-<link rel="stylesheet" href="<?= u('assets/css/style.css') ?>">
+<title><?= esc($meta_judul) ?></title>
+<meta name="description" content="<?= esc($meta_deskripsi) ?>">
+<?php if ($peng['seo_keywords'] !== ''): ?>
+<meta name="keywords" content="<?= esc($peng['seo_keywords']) ?>">
+<?php endif; ?>
+<meta property="og:site_name" content="jogjamedia.id">
+<meta property="og:type" content="<?= $judul ? 'article' : 'website' ?>">
+<meta property="og:title" content="<?= esc($meta_judul) ?>">
+<meta property="og:description" content="<?= esc($meta_deskripsi) ?>">
+<meta property="og:url" content="<?= esc($meta_url) ?>">
+<?= tag_favicon() ?>
+<link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<?= style_tema() ?>
 </head>
 <body>
 
@@ -47,7 +60,7 @@ function portal_kepala(?string $judul = null, ?string $deskripsi = null, string 
 <header class="header-utama">
   <div class="container">
     <a class="logo" href="<?= u() ?>">
-      <span class="kotak">JM</span>
+      <?= logo_situs(46) ?>
       <span class="teks">
         <span class="nama">jogjamedia<span>.id</span></span><br>
         <span class="slogan">Berita Jogja Terkini &amp; Terpercaya</span>
@@ -120,7 +133,7 @@ function portal_ekor(): void
   <div class="container atas">
     <div>
       <a class="logo" href="<?= u() ?>">
-        <span class="kotak">JM</span>
+        <?= logo_situs(46) ?>
         <span class="teks">
           <span class="nama" style="color:#fff">jogjamedia<span>.id</span></span>
         </span>

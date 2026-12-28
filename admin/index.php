@@ -127,6 +127,9 @@ $stat = [
       <div class="badan-panel" style="display:flex;flex-direction:column;gap:8px">
         <a class="btn kecil" href="<?= u('admin/berita-form.php') ?>">+ Tulis Berita Baru</a>
         <a class="btn kecil kelabu" href="<?= u('admin/kategori.php') ?>">Kelola Kategori</a>
+        <?php if ((admin_aktif()['role'] ?? '') === 'admin'): ?>
+        <a class="btn kecil kelabu" href="<?= u('admin/pengaturan.php') ?>">Pengaturan Situs (Logo, Warna, SEO)</a>
+        <?php endif; ?>
         <a class="btn kecil kelabu" href="<?= u() ?>" target="_blank" rel="noopener">Lihat Portal &nearr;</a>
       </div>
     </div>

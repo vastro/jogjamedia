@@ -4,14 +4,37 @@ Tanggal: 28 Desember 2026
 
 ## Ringkasan
 
-Tiga permintaan diterapkan pada dashboard admin: (1) menu **Lupa Password** dan
-**Buat Akun**, (2) kredensial akun demo dihilangkan dari halaman login,
-(3) **editor teks kaya** pada form artikel admin.
+Dua ronde pembaruan diterapkan:
 
-Tidak ada perubahan skema database — file SQL Anda (mis. `jogjamedia-hostinger.sql`)
-tetap bisa dipakai tanpa impor ulang. Cukup timpa berkas-berkas yang berubah.
+- **Ronde pertama**: (1) menu **Lupa Password** dan **Buat Akun**, (2) kredensial
+  akun demo dihilangkan dari halaman login, (3) **editor teks kaya** pada form artikel.
+- **Ronde kedua (terbaru)**: (4) **Pengaturan Situs di dashboard** — logo utama,
+  favicon, warna tema, dan SEO kini bisa diubah tanpa menyentuh kode, ditambah
+  (5) cache-busting aset CSS/JS dan perapian editor.
 
-## 1. Menu Lupa Password & Buat Akun
+**Perubahan skema database**: ronde kedua menambah tabel `pengaturan`.
+Untuk instalasi baru, tabel ini sudah ada di `sql/jogjamedia.sql`. Untuk
+instalasi yang sudah berjalan, jalankan sekali `sql/migrasi-pengaturan.sql`
+(aman dijalankan ulang). Bila tabel belum dimigrasi, situs tetap berjalan
+dengan pengaturan default.
+
+## Ronde 2 — Pengaturan Situs (logo, favicon, warna, SEO)
+
+| Berkas | Status | Keterangan |
+|---|---|---|
+| `admin/pengaturan.php` | Baru | Halaman **Pengaturan Situs** (menu ⚙ khusus administrator): unggah **logo utama** (JPG/PNG/WEBP/SVG, maks 2 MB) dan **favicon** (PNG/SVG/ICO/JPG/WEBP/GIF, maks 1 MB) lengkap dengan pratinjau + opsi kembali ke default; **pemilih warna** utama & gelap dengan pratinjau langsung (warna gelap mengikuti warna utama otomatis bila belum diatur sendiri); form **SEO** — judul situs (≤70), deskripsi (≤160), keywords (≤255). Berkas lama yang digantikan otomatis dihapus. |
+| `includes/fungsi.php` | Diubah | Helper pengaturan: `pengaturan_semua()`, `pengaturan()`, `simpan_pengaturan()`, `warna_hex_aman()`, `wajib_peran_admin()`, `style_tema()` (suntik CSS variable `--brand`/`--brand-dark`), `tag_favicon()`, `logo_situs()`, dan `sanitasi_svg()` (buang `<script>`, `foreignObject`, atribut `on*`, dan href `javascript:`/`data:` dari SVG unggahan). |
+| `includes/tampilan.php` | Diubah | Head portal memakai pengaturan: judul/deskripsi dari SEO (artikel tetap memakai judul & ringkasannya), `<meta name="keywords">`, tag **Open Graph** (og:site_name/type/title/description/url), favicon & logo header/footer dari pengaturan, warna tema disuntik. |
+| `admin/includes/kerangka.php` | Diubah | Menu **Pengaturan** di sidebar (disembunyikan untuk editor), favicon/logo/warna dashboard ikut pengaturan. |
+| `admin/login.php`, `admin/lupa-password.php`, `admin/buat-akun.php` | Diubah | Head memakai favicon, versi aset, dan warna tema dari pengaturan. |
+| `admin/index.php` | Diubah | Tautan cepat **"Pengaturan Situs (Logo, Warna, SEO)"** di dashboard. |
+| `config/koneksi.php` | Diubah | `ASSET_VER` + fungsi `asset()` — CSS/JS kini memakai `?v=2.1` agar perubahan tampilan langsung terlihat (cache browser tidak menyajikan aset lama). |
+| `assets/css/admin.css` | Diubah | Gaya halaman Pengaturan: pemilih warna, kartu pratinjau logo/favicon, strip pratinjau tema, grid responsif. |
+| `assets/css/style.css` | Tanpa perubahan | Warna tetap CSS variable `--brand`/`--brand-dark`/`--brand-light`; pengaturan menimpanya lewat `<style>` di `<head>`. |
+| `sql/jogjamedia.sql` | Diubah | Tabel `pengaturan` + nilai awal (instalasi baru). |
+| `sql/migrasi-pengaturan.sql` | Baru | Migrasi tabel `pengaturan` untuk instalasi lama. |
+
+## Ronde 1 — Lupa Password & Buat Akun
 
 | Berkas | Status | Keterangan |
 |---|---|---|
@@ -22,7 +45,7 @@ tetap bisa dipakai tanpa impor ulang. Cukup timpa berkas-berkas yang berubah.
 | `admin/includes/kerangka.php` | Diubah | Menu **Akun** di sidebar. |
 | `includes/fungsi.php` | Diubah | Helper `validasi_akun()` & `buat_akun()` (validasi username/email unik, format, panjang password). |
 
-## 2. Editor Teks Kaya pada Artikel Admin
+## Ronde 1 — Editor Teks Kaya pada Artikel Admin
 
 | Berkas | Status | Keterangan |
 |---|---|---|
@@ -34,20 +57,25 @@ tetap bisa dipakai tanpa impor ulang. Cukup timpa berkas-berkas yang berubah.
 | `assets/css/admin.css` | Diubah | Gaya bilah alat editor, area sunting, mode sumber, halaman login baru. |
 | `assets/css/style.css` | Diubah | Gaya konten artikel kaya (h2/h3, daftar, kutipan, gambar, tabel) di portal publik. |
 
-## 3. Lain-lain
+## Lain-lain
 
-- `README.md` disesuaikan (fitur baru, struktur folder, bagian akun tanpa kredensial demo).
-- Berkas uji pengembangan (skrip uji sanitizer + E2E) berada di luar proyek, di folder `scripts/`.
+- `README.md` disesuaikan (fitur Pengaturan Situs, struktur folder, skema database).
+- Berkas uji pengembangan (skrip uji sanitizer + E2E, 71 kasus) berada di luar
+  proyek, di folder `scripts/` — seluruhnya lulus.
 
 ## Cara Pakai Singkat
 
-1. **Lupa password**: buka `admin/login.php` → "Lupa password?" → isi username + email yang
+1. **Pengaturan Situs**: dashboard → menu **⚙ Pengaturan** → unggah logo/favicon,
+   pilih warna (pratinjau berubah langsung), isi SEO → **Simpan Pengaturan**.
+   Portal, dashboard, dan halaman login langsung memakai nilai barunya.
+2. **Lupa password**: buka `admin/login.php` → "Lupa password?" → isi username + email yang
    terdaftar pada akun yang sama → pasang password baru → masuk.
-2. **Buat akun**: tautan "Buat akun" di halaman login, atau menu **Akun → Tambah Akun**
+3. **Buat akun**: tautan "Buat akun" di halaman login, atau menu **Akun → Tambah Akun**
    di dashboard (masuk sebagai administrator).
-3. **Editor artikel**: form Tulis/Edit Berita → format dengan bilah alat; klik **Gambar**
+4. **Editor artikel**: form Tulis/Edit Berita → format dengan bilah alat; klik **Gambar**
    untuk mengunggah gambar dari komputer; tombol `</> HTML` untuk melihat kode sumber.
-4. Ganti password bawaan (seed) lewat **Lupa Password** atau **Akun → Ubah Password Saya**.
+5. **Upgrade dari versi lama**: jalankan `sql/migrasi-pengaturan.sql`, timpa berkas
+   proyek, lalu tekan **Ctrl+F5** di browser bila tampilan tidak berubah.
 
 ## Catatan Keamanan
 
@@ -56,4 +84,6 @@ tetap bisa dipakai tanpa impor ulang. Cukup timpa berkas-berkas yang berubah.
 - Lupa password memakai kecocokan username + email (tanpa email transaksional);
   siapa pun yang tahu keduanya dapat mengganti password — pertimbangkan verifikasi
   email (SMTP) untuk produksi.
+- Unggahan logo/favicon divalidasi MIME asli dan SVG dibersihkan dari skrip;
+  halaman Pengaturan hanya dapat dibuka administrator.
 - Semua query tetap prepared statement; HTML artikel disanitasi daftar putih.

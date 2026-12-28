@@ -29,6 +29,15 @@ function u(string $path = ''): string
     return BASE_URL . ($path === '' ? '/' : '/' . ltrim($path, '/'));
 }
 
+/** Versi aset untuk cache-busting CSS/JS — naikkan setiap kali aset diubah. */
+define('ASSET_VER', '2.1');
+
+/** URL aset statis dengan nomor versi agar browser memuat salinan terbaru. */
+function asset(string $path): string
+{
+    return u($path) . '?v=' . ASSET_VER;
+}
+
 /** URL absolut (host + path) untuk meta/OG & tombol berbagi. */
 define('SITE_URL', (($_SERVER['HTTPS'] ?? '') === 'on' ? 'https' : 'http') . '://'
     . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL);
