@@ -67,10 +67,18 @@ $jm_rel      = str_starts_with($jm_root_fs, $jm_docroot) ? substr($jm_root_fs, s
 define('ROOT_DIR', $jm_root_fs);
 define('BASE_URL', rtrim($jm_rel, '/'));
 
-/** URL lengkap untuk path di dalam aplikasi. Contoh: u('artikel.php?slug=...') */
+/** URL lengkap untuk path di dalam aplikasi. Contoh: u('kategori.php?slug=...') */
 function u(string $path = ''): string
 {
     return BASE_URL . ($path === '' ? '/' : '/' . ltrim($path, '/'));
+}
+
+/** URL artikel dengan akhiran .html — contoh: /peristiwa-di-jogja.html.
+ *  Pemetaan /slug.html -> artikel.php?slug=slug ditangani .htaccess (Apache/
+ *  Hostinger) atau router server uji; URL lama artikel.php?slug= tetap sah. */
+function url_artikel(string $slug): string
+{
+    return u($slug) . '.html';
 }
 
 /** Versi aset untuk cache-busting CSS/JS — naikkan setiap kali aset diubah. */

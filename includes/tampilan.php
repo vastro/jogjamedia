@@ -52,7 +52,6 @@ function portal_kepala(?string $judul = null, ?string $deskripsi = null, string 
     <span><?= esc(tanggal_id(date('Y-m-d H:i:s'))) ?></span>
     <div class="kanan">
       <a href="<?= u('tentang.php') ?>">Tentang</a>
-      <a href="<?= u('admin/login.php') ?>">Login Admin</a>
     </div>
   </div>
 </div>
@@ -107,7 +106,7 @@ function portal_kepala(?string $judul = null, ?string $deskripsi = null, string 
     <div class="jendela">
       <div class="lacak">
         <?php for ($i = 0; $i < 2; $i++): foreach ($ticker as $t): ?>
-        <a class="item" href="<?= u('artikel.php?slug=' . urlencode($t['slug'])) ?>">
+        <a class="item" href="<?= url_artikel($t['slug']) ?>">
           <span class="jam"><?= esc(waktu_lalu($t['published_at'])) ?></span>
           <span class="judul"><?= esc($t['judul']) ?></span>
           <span class="pemisah">&bull;</span>
@@ -161,7 +160,6 @@ function portal_ekor(): void
         <li><a href="<?= u('tentang.php#redaksi') ?>">Redaksi</a></li>
         <li><a href="<?= u('tentang.php#pedoman') ?>">Pedoman Media Siber</a></li>
         <li><a href="<?= u('tentang.php#kontak') ?>">Kontak</a></li>
-        <li><a href="<?= u('admin/login.php') ?>">Login Admin</a></li>
       </ul>
     </div>
     <div>
@@ -205,13 +203,13 @@ function kartu_hero(array $b): void
 {
     ?>
 <article class="berita-hero">
-  <a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>">
+  <a href="<?= url_artikel($b['slug']) ?>">
     <?= cover_or_fallback($b) ?>
   </a>
   <div class="tirai"></div>
   <div class="isi">
     <?= badge_kategori($b, true) ?>
-    <h2><a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>"><?= esc($b['judul']) ?></a></h2>
+    <h2><a href="<?= url_artikel($b['slug']) ?>"><?= esc($b['judul']) ?></a></h2>
     <p class="ringkasan"><?= esc(potong($b['ringkasan'], 180)) ?></p>
     <?= meta_baris($b, true) ?>
   </div>
@@ -224,12 +222,12 @@ function kartu_grid(array $b): void
 {
     ?>
 <article class="kartu">
-  <a class="thumb" href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>">
+  <a class="thumb" href="<?= url_artikel($b['slug']) ?>">
     <?= cover_or_fallback($b) ?>
   </a>
   <div class="badan">
     <?= badge_kategori($b) ?>
-    <h3 class="judul"><a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>"><?= esc($b['judul']) ?></a></h3>
+    <h3 class="judul"><a href="<?= url_artikel($b['slug']) ?>"><?= esc($b['judul']) ?></a></h3>
     <p class="ringkasan"><?= esc(potong($b['ringkasan'], 110)) ?></p>
     <?= meta_baris($b) ?>
   </div>
@@ -242,12 +240,12 @@ function kartu_baris(array $b): void
 {
     ?>
 <article class="kartu-baris">
-  <a class="thumb" href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>">
+  <a class="thumb" href="<?= url_artikel($b['slug']) ?>">
     <?= cover_or_fallback($b) ?>
   </a>
   <div class="badan">
     <?= badge_kategori($b) ?>
-    <h3 class="judul" style="margin-top:6px"><a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>"><?= esc($b['judul']) ?></a></h3>
+    <h3 class="judul" style="margin-top:6px"><a href="<?= url_artikel($b['slug']) ?>"><?= esc($b['judul']) ?></a></h3>
     <p class="ringkasan"><?= esc(potong($b['ringkasan'], 160)) ?></p>
     <div style="margin-top:8px"><?= meta_baris($b) ?></div>
   </div>
@@ -261,11 +259,11 @@ function item_populer(array $b, int $rank): void
     ?>
 <div class="item">
   <span class="rank"><?= str_pad((string)$rank, 2, '0', STR_PAD_LEFT) ?></span>
-  <a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>" style="width:78px;height:56px;flex-shrink:0;overflow:hidden;border-radius:6px">
+  <a href="<?= url_artikel($b['slug']) ?>" style="width:78px;height:56px;flex-shrink:0;overflow:hidden;border-radius:6px">
     <?= cover_or_fallback($b) ?>
   </a>
   <div>
-    <div class="judul"><a href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>"><?= esc($b['judul']) ?></a></div>
+    <div class="judul"><a href="<?= url_artikel($b['slug']) ?>"><?= esc($b['judul']) ?></a></div>
     <div class="jam"><?= esc(waktu_lalu($b['published_at'])) ?></div>
   </div>
 </div>

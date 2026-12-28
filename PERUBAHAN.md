@@ -4,25 +4,48 @@ Tanggal: 28 Desember 2026
 
 ## Ringkasan
 
-Tiga ronde pembaruan diterapkan:
+Empat ronde pembaruan diterapkan:
 
 - **Ronde pertama**: (1) menu **Lupa Password** dan **Buat Akun**, (2) kredensial
   akun demo dihilangkan dari halaman login, (3) **editor teks kaya** pada form artikel.
 - **Ronde kedua**: (4) **Pengaturan Situs di dashboard** — logo utama,
   favicon, warna tema, dan SEO kini bisa diubah tanpa menyentuh kode, ditambah
   (5) cache-busting aset CSS/JS dan perapian editor.
-- **Ronde ketiga (terbaru)**: perbaikan deploy ke hosting — (6) halaman ramah
+- **Ronde ketiga**: perbaikan deploy ke hosting — (6) halaman ramah
   saat koneksi database gagal (bukan blank/500), (7) kompatibilitas PHP 7.4+,
   (8) `config/koneksi-lokal.php` agar kredensial tidak terhapus saat update,
   (9) tabel `pengaturan` dibuat **otomatis** di database yang sudah ada
   (**cukup 1 database, tidak perlu import SQL**), (10) dump SQL tanpa
   `CREATE DATABASE`/`USE`, (11) halaman diagnosis `cek-server.php`.
+- **Ronde keempat (terbaru)**: (12) **tautan "Login Admin" dihilangkan dari
+  frontend** (topbar & footer — dashboard tetap bisa dibuka lewat
+  `/admin/login.php` langsung), (13) **semua URL artikel berakhiran `.html`**
+  (mis. `/festival-danjure-2026.html`) dengan `.htaccess` bawaan.
 
 **Perubahan skema database**: ronde kedua menambah tabel `pengaturan`.
 Untuk instalasi baru, tabel ini sudah ada di `sql/jogjamedia.sql`. Untuk
 instalasi yang sudah berjalan **tidak perlu import SQL apa pun** — tabel
 dibuat otomatis oleh aplikasi (ronde 3). Bila tabel belum dimigrasi, situs
 tetap berjalan dengan pengaturan default.
+
+## Ronde 4 — Tanpa Login Admin di Frontend + URL Artikel .html
+
+Ditujukan untuk permintaan: hilangkan admin login di frontend dan ubah slug
+URL semua artikel agar berakhiran `.html`.
+
+| Berkas | Status | Keterangan |
+|---|---|---|
+| `includes/tampilan.php` | Diubah | Tautan "Login Admin" dihapus dari **topbar** dan **footer** portal. Dashboard admin tidak terpengaruh — dibuka langsung di `admin/login.php` (disarankan: jangan disebar; gunakan bookmark pribadi). |
+| `config/koneksi.php` | Diubah | Helper baru `url_artikel($slug)` → `/slug-artikel.html` (BASE_URL ikut). |
+| `index.php`, `includes/tampilan.php`, `admin/berita.php`, `admin/komentar.php`, `artikel.php` | Diubah | Seluruh 16 titik pembuatan tautan artikel kini memakai `url_artikel()`: ticker, headline, kartu beranda, sidebar populer, terkini, artikel terkait, tautan "Lihat" admin, tautan komentar admin, breadcrumb-meta og:url, tombol bagikan (WA/FB/salin), dan action form komentar. |
+| `artikel.php` | Diubah | Redirect sukses/gagal komentar kini kembali ke `/slug.html?terkirim=1#form-komentar`; og:url dan tautan bagikan memakai URL `.html` absolut. |
+| `.htaccess` | Baru | Rewrite `/judul-artikel.html` → `artikel.php?slug=judul-artikel`; berkas/folder nyata (admin/, uploads/, assets/, *.php) dilayani apa adanya; folder `config/`, `includes/`, `sql/` diblokir dari akses langsung. Bekerja otomatis di Hostinger/XAMPP (Apache). |
+| Kompatibilitas | Tetap | URL lama `artikel.php?slug=...` **tetap berfungsi** — tidak ada tautan rusak; mesin pencari mengikuti canonical/og:url baru. |
+
+**Catatan deploy**: `.htaccess` ikut dalam ZIP — pastikan ter-extract ke
+`public_html` (Pilihan A) atau folder `jogjamedia/` (Pilihan B). Jika memakai
+server bukan-Apache (mis. nginx), butuh rule ekuivalen; URL lama tetap sah
+sebagai jalan keluar.
 
 ## Ronde 3 — Perbaikan Deploy (hosting, blank/500, satu database)
 

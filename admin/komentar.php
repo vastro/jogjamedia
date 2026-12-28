@@ -64,7 +64,7 @@ admin_kepala('Moderasi Komentar', 'komentar');
         <small style="color:var(--muted)"><?= esc($c['email'] ?? 'tanpa email') ?><br><?= esc(waktu_lalu($c['created_at'])) ?></small>
       </td>
       <td style="max-width:360px"><?= esc(potong($c['isi'], 180)) ?></td>
-      <td><a href="<?= u('artikel.php?slug=' . urlencode($c['slug'])) ?>" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600"><?= esc(potong($c['judul'], 46)) ?></a></td>
+      <td><a href="<?= url_artikel($c['slug']) ?>" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600"><?= esc(potong($c['judul'], 46)) ?></a></td>
       <td><span class="lencana-status <?= esc($c['status']) ?>"><?= esc(ucfirst($c['status'])) ?></span></td>
       <td>
         <div class="tindakan">

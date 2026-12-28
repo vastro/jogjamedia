@@ -33,11 +33,11 @@ portal_kepala();
       </h3>
       <?php if ($sorotan): foreach ($sorotan as $s): ?>
       <div class="item">
-        <a href="<?= u('artikel.php?slug=' . urlencode($s['slug'])) ?>" style="width:88px;height:62px;flex-shrink:0;overflow:hidden;border-radius:8px">
+        <a href="<?= url_artikel($s['slug']) ?>" style="width:88px;height:62px;flex-shrink:0;overflow:hidden;border-radius:8px">
           <?= cover_or_fallback($s) ?>
         </a>
         <div>
-          <div class="judul"><a href="<?= u('artikel.php?slug=' . urlencode($s['slug'])) ?>"><?= esc($s['judul']) ?></a></div>
+          <div class="judul"><a href="<?= url_artikel($s['slug']) ?>"><?= esc($s['judul']) ?></a></div>
           <div class="jam"><?= esc(waktu_lalu($s['published_at'])) ?></div>
         </div>
       </div>

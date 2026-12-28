@@ -141,7 +141,7 @@ admin_kepala('Kelola Berita', 'berita');
             </button>
           </form>
           <a class="btn kecil kelabu" href="<?= u('admin/berita-form.php?id=' . (int)$b['id']) ?>">Edit</a>
-          <a class="btn kecil kelabu" href="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>" target="_blank" rel="noopener">Lihat</a>
+          <a class="btn kecil kelabu" href="<?= url_artikel($b['slug']) ?>" target="_blank" rel="noopener">Lihat</a>
           <form method="post" action="<?= u('admin/berita.php') ?>" onsubmit="return konfirmasi(event,'Yakin menghapus berita ini? Tindakan tidak bisa dibatalkan.')">
             <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
             <input type="hidden" name="aksi" value="hapus">

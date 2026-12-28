@@ -1,0 +1,16 @@
+# jogjamedia.id — pengaturan Apache (Hostinger & sejenisnya)
+
+RewriteEngine On
+
+# 1) Blokir akses langsung ke folder internal aplikasi
+RewriteRule ^(config|includes|sql)(/|$) - [F,L]
+
+# 2) Berkas/folder yang benar-benar ada dilayani apa adanya
+#    (index.php, kategori.php, admin/, uploads/, assets/, robots.txt, ...)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 3) URL artikel dengan akhiran .html: /judul-artikel.html -> artikel.php?slug=judul-artikel
+#    URL lama artikel.php?slug=... tetap berfungsi.
+RewriteRule ^([a-z0-9\-]+)\.html$ artikel.php?slug=$1 [L,QSA]

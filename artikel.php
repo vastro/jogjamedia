@@ -28,9 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'komenta
     if ($nama !== '' && $isi !== '' && mb_strlen($isi) <= 1500) {
         $st = db()->prepare('INSERT INTO komentar (berita_id, nama, email, isi) VALUES (?, ?, ?, ?)');
         $st->execute([$b['id'], mb_substr($nama, 0, 80), mb_substr($email, 0, 120) ?: null, $isi]);
-        redirect(u('artikel.php?slug=' . urlencode($b['slug']) . '&terkirim=1#form-komentar'));
+        redirect(url_artikel($b['slug']) . '?terkirim=1#form-komentar');
     }
-    redirect(u('artikel.php?slug=' . urlencode($b['slug']) . '#form-komentar'));
+    redirect(url_artikel($b['slug']) . '#form-komentar');
 }
 
 // Komentar disetujui
@@ -45,7 +45,7 @@ $avatar = static function (string $nama): string {
 
 $tags = tags_array($b['tags']);
 
-portal_kepala($b['judul'], potong($b['ringkasan'], 155), u('artikel.php?slug=' . urlencode($b['slug'])));
+portal_kepala($b['judul'], potong($b['ringkasan'], 155), url_artikel($b['slug']));
 ?>
 
 <nav class="breadcrumb">
@@ -86,7 +86,7 @@ portal_kepala($b['judul'], potong($b['ringkasan'], 155), u('artikel.php?slug=' .
 
       <div class="berbagi">
         <span>Bagikan:</span>
-        <?php $tautan_artikel = url_absolut('artikel.php?slug=' . urlencode($b['slug'])); ?>
+        <?php $tautan_artikel = url_absolut($b['slug'] . '.html'); ?>
         <a href="https://wa.me/?text=<?= rawurlencode($b['judul'] . ' — ' . $tautan_artikel) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">W</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($tautan_artikel) ?>" target="_blank" rel="noopener" aria-label="Facebook">F</a>
         <a href="https://twitter.com/intent/tweet?text=<?= rawurlencode($b['judul']) ?>&url=<?= rawurlencode($tautan_artikel) ?>" target="_blank" rel="noopener" aria-label="X">X</a>
@@ -122,7 +122,7 @@ portal_kepala($b['judul'], potong($b['ringkasan'], 155), u('artikel.php?slug=' .
       <p style="color:var(--muted);font-size:14px;padding:8px 0 4px">Belum ada komentar. Jadilah yang pertama!</p>
       <?php endif; ?>
 
-      <form class="form-komentar" id="form-komentar" method="post" action="<?= u('artikel.php?slug=' . urlencode($b['slug'])) ?>">
+      <form class="form-komentar" id="form-komentar" method="post" action="<?= url_artikel($b['slug']) ?>">
         <input type="hidden" name="aksi" value="komentar">
         <h4>Tinggalkan Komentar</h4>
         <div class="baris">

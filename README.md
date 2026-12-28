@@ -85,6 +85,23 @@ portal diambil dari **Pengaturan Situs** di dashboard — bisa diubah tanpa meny
 - PHP **7.4 atau lebih baru** (fungsi PHP 8 sudah disediakan pola cadangannya);
   direkomendasikan PHP 8.1+.
 - MySQL/MariaDB dengan ekstensi PDO + mbstring.
+- Apache (XAMPP/Hostinger) untuk URL artikel `.html` — rule rewrite sudah
+  disertakan dalam `.htaccess`; tanpa rewrite, URL lama
+  `artikel.php?slug=...` tetap berfungsi.
+
+### Format URL artikel
+
+Tautan artikel memakai akhiran `.html` — contoh:
+`https://jogjamedia.id/festival-wayang-jogja-2026.html` (slug + `.html`).
+Pemetaannya diatur `.htaccess`:
+
+```
+/judul-artikel.html  ->  artikel.php?slug=judul-artikel
+```
+
+- Tidak ada tautan "Login Admin" di frontend — dashboard dibuka langsung di
+  `admin/login.php` (simpan sebagai bookmark pribadi redaksi).
+- URL lama `artikel.php?slug=...` tetap valid sehingga tautan lama tidak mati.
 
 ### Akun admin
 
