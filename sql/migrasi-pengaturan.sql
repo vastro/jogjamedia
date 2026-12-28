@@ -1,11 +1,15 @@
--- Migrasi 2.1: tabel `pengaturan` untuk fitur Pengaturan Situs
+-- Migrasi 2.2: tabel `pengaturan` untuk fitur Pengaturan Situs
 -- (logo utama, favicon, warna tema, SEO) — jogjamedia.id
 --
--- Jalankan lewat phpMyAdmin / mysql-cli pada instalasi yang sudah berjalan:
---   mysql -u root jogjamedia < sql/migrasi-pengaturan.sql
--- Untuk instalasi baru, tabel ini sudah termasuk dalam sql/jogjamedia.sql.
-
-USE `jogjamedia`;
+-- CUKUP 1 DATABASE: berkas ini dijalankan pada database yang SUDAH DIPAKAI
+-- situs (data berita/komentar Anda aman — tidak ada tabel yang dihapus).
+--
+-- Cara di phpMyAdmin: klik nama database Anda di sidebar kiri → tab Import →
+-- pilih berkas ini → Go. Tidak perlu membuat database baru.
+--
+-- CATATAN: sebenarnya Anda tidak perlu import SQL sama sekali — aplikasi versi
+-- 2.2 membuat tabel ini OTOMATIS saat pertama kali dipakai. Berkas ini hanya
+-- cadangan untuk hosting yang membatasi hak CREATE database.
 
 CREATE TABLE IF NOT EXISTS `pengaturan` (
   `kunci` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,

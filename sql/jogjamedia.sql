@@ -3,6 +3,14 @@
 -- Host: 127.0.0.1    Database: jogjamedia
 -- ------------------------------------------------------
 -- Server version	8.0.44
+--
+-- CATATAN DEPLOY (Hostinger & sejenisnya):
+-- Dump ini TIDAK membuat/memilih database (tanpa CREATE DATABASE / USE) agar
+-- bisa di-import langsung ke database pilihan Anda — cukup 1 database.
+--   * Instalasi baru : buat database kosong → pilih database → Import berkas ini.
+--   * Upgrade lama   : JANGAN pakai berkas ini (akan mengosongkan tabel).
+--                      Pakai sql/migrasi-pengaturan.sql, atau cukup timpa
+--                      berkas aplikasi — tabel pengaturan dibuat otomatis.
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -14,16 +22,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `jogjamedia`
---
-
-/*!40000 DROP DATABASE IF EXISTS `jogjamedia`*/;
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `jogjamedia` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
-
-USE `jogjamedia`;
 
 --
 -- Table structure for table `admin`

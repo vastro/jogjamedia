@@ -278,19 +278,53 @@ const PENGATURAN_DEFAULT = [
     'seo_keywords'  => 'berita jogja, yogyakarta, wisata jogja, kuliner jogja, budaya jogja, peristiwa jogja',
 ];
 
-/** Semua pengaturan situs: nilai database menimpa default (cache per permintaan). */
+/**
+ * Buat tabel `pengaturan` di database yang sedang dipakai (migrasi otomatis).
+ * Sintaks portabel MySQL & SQLite; aman dijalankan berulang.
+ * Kembalikan true bila tabel siap dipakai.
+ */
+function buat_tabel_pengaturan(): bool
+{
+    try {
+        db()->exec('CREATE TABLE IF NOT EXISTS pengaturan (
+            kunci VARCHAR(60) NOT NULL,
+            nilai TEXT NULL,
+            PRIMARY KEY (kunci)
+        )');
+    } catch (Throwable $e) {
+        return false; // tanpa hak CREATE (mis. di hosting tertentu)
+    }
+    $ins = db()->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?, ?)');
+    foreach (PENGATURAN_DEFAULT as $k => $v) {
+        try { $ins->execute([$k, $v]); } catch (Throwable $e) { /* sudah ada: abaikan */ }
+    }
+    return true;
+}
+
+/** Semua pengaturan situs: nilai database menimpa default (cache per permintaan).
+ *  Bila tabel pengaturan belum ada (instalasi lama), tabel dibuat otomatis. */
 function pengaturan_semua(): array
 {
     static $cache = null;
     if ($cache !== null) return $cache;
     $cache = PENGATURAN_DEFAULT;
+    $rows = false;
     try {
         $rows = db()->query('SELECT kunci, nilai FROM pengaturan')->fetchAll(PDO::FETCH_KEY_PAIR);
+    } catch (Throwable $e) {
+        // Instalasi lama tanpa tabel pengaturan: coba buat sendiri (migrasi otomatis).
+        if (buat_tabel_pengaturan()) {
+            try {
+                $rows = db()->query('SELECT kunci, nilai FROM pengaturan')->fetchAll(PDO::FETCH_KEY_PAIR);
+            } catch (Throwable $e2) {
+                $rows = false;
+            }
+        }
+    }
+    if ($rows !== false) {
         foreach ($rows as $k => $v) {
             if (array_key_exists($k, $cache) && (string)$v !== '') $cache[$k] = (string)$v;
         }
-    } catch (Throwable $e) {
-        // Tabel pengaturan belum ada (instalasi lama tanpa migrasi): pakai default.
     }
     return $cache;
 }
@@ -301,14 +335,22 @@ function pengaturan(string $kunci): string
     return pengaturan_semua()[$kunci] ?? '';
 }
 
-/** Simpan beberapa pasangan kunci => nilai (portabel MySQL & SQLite untuk uji). */
+/** Simpan beberapa pasangan kunci => nilai (portabel MySQL & SQLite untuk uji).
+ *  Tabel dibuat otomatis bila belum ada. */
 function simpan_pengaturan(array $pasangan): void
 {
     $upd = db()->prepare('UPDATE pengaturan SET nilai = ? WHERE kunci = ?');
     $ins = db()->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?, ?)');
     foreach ($pasangan as $k => $v) {
-        $upd->execute([(string)$v, (string)$k]);
-        if ($upd->rowCount() === 0) $ins->execute([(string)$k, (string)$v]);
+        try {
+            $upd->execute([(string)$v, (string)$k]);
+            if ($upd->rowCount() === 0) $ins->execute([(string)$k, (string)$v]);
+        } catch (Throwable $e) {
+            // Tabel belum ada: buat sekali (migrasi otomatis), lalu ulangi baris ini.
+            if (!buat_tabel_pengaturan()) throw $e;
+            $upd->execute([(string)$v, (string)$k]);
+            if ($upd->rowCount() === 0) $ins->execute([(string)$k, (string)$v]);
+        }
     }
 }
 

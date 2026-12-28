@@ -43,11 +43,12 @@ portal diambil dari **Pengaturan Situs** di dashboard — bisa diubah tanpa meny
 1. **Salin folder** `jogjamedia` ke folder `htdocs` XAMPP Anda
    (mis. `C:\xampp\htdocs\jogjamedia`).
 2. **Nyalakan Apache & MySQL** dari XAMPP Control Panel.
-3. **Buat database**:
+3. **Buat database** (cukup 1):
    - Buka `http://localhost/phpmyadmin`
-   - Klik *Import* dan pilih berkas `sql/jogjamedia.sql`
-     (berkas ini sudah berisi `CREATE DATABASE` + struktur + data contoh,
-      jadi tidak perlu membuat database manual).
+   - Buat database kosong bernama `jogjamedia`, klik nama database tersebut,
+     lalu *Import* → pilih berkas `sql/jogjamedia.sql` → *Go*.
+     (Dump tidak berisi `CREATE DATABASE`/`USE`, jadi harus dipilih dulu —
+      ini memang disengaja agar berfungsi juga di hosting shared.)
 4. **Sesuaikan koneksi** bila perlu di `config/koneksi.php`:
    ```php
    define('DB_HOST', 'localhost'); // default XAMPP
@@ -57,6 +58,33 @@ portal diambil dari **Pengaturan Situs** di dashboard — bisa diubah tanpa meny
    ```
 5. **Buka portal**: `http://localhost/jogjamedia/`
 6. **Masuk dashboard**: `http://localhost/jogjamedia/admin/login.php`
+
+### Memperbarui aplikasi yang sudah berjalan (cukup 1 database)
+
+1. Timpa seluruh berkas proyek dengan versi baru. **Jangan lupa** memasang
+   kembali kredensial database: cara paling aman adalah membuat berkas
+   `config/koneksi-lokal.php` (berkas ini tidak ada di ZIP, jadi tidak pernah
+   ikut terhapus saat extract pembaruan):
+   ```php
+   <?php
+   define('DB_HOST', 'localhost');
+   define('DB_USER', 'userDatabaseAnda');
+   define('DB_PASS', 'passwordDatabaseAnda');
+   define('DB_NAME', 'namaDatabaseAnda');
+   ```
+2. **Tidak perlu import SQL apa pun** — tabel `pengaturan` (fitur Pengaturan
+   Situs) dibuat otomatis di database yang sudah ada saat pertama dipakai.
+   Berkas `sql/migrasi-pengaturan.sql` hanya cadangan bila akun database Anda
+   tidak punya hak CREATE (buka database yang sudah ada → Import).
+3. Bila halaman tetap kosong/error, buka `cek-server.php` di browser untuk
+   melihat status PHP, koneksi database, dan kelengkapan tabel — lalu **hapus
+   berkas itu** setelah selesai.
+
+### Persyaratan
+
+- PHP **7.4 atau lebih baru** (fungsi PHP 8 sudah disediakan pola cadangannya);
+  direkomendasikan PHP 8.1+.
+- MySQL/MariaDB dengan ekstensi PDO + mbstring.
 
 ### Akun admin
 

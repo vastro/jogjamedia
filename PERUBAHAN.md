@@ -4,19 +4,47 @@ Tanggal: 28 Desember 2026
 
 ## Ringkasan
 
-Dua ronde pembaruan diterapkan:
+Tiga ronde pembaruan diterapkan:
 
 - **Ronde pertama**: (1) menu **Lupa Password** dan **Buat Akun**, (2) kredensial
   akun demo dihilangkan dari halaman login, (3) **editor teks kaya** pada form artikel.
-- **Ronde kedua (terbaru)**: (4) **Pengaturan Situs di dashboard** — logo utama,
+- **Ronde kedua**: (4) **Pengaturan Situs di dashboard** — logo utama,
   favicon, warna tema, dan SEO kini bisa diubah tanpa menyentuh kode, ditambah
   (5) cache-busting aset CSS/JS dan perapian editor.
+- **Ronde ketiga (terbaru)**: perbaikan deploy ke hosting — (6) halaman ramah
+  saat koneksi database gagal (bukan blank/500), (7) kompatibilitas PHP 7.4+,
+  (8) `config/koneksi-lokal.php` agar kredensial tidak terhapus saat update,
+  (9) tabel `pengaturan` dibuat **otomatis** di database yang sudah ada
+  (**cukup 1 database, tidak perlu import SQL**), (10) dump SQL tanpa
+  `CREATE DATABASE`/`USE`, (11) halaman diagnosis `cek-server.php`.
 
 **Perubahan skema database**: ronde kedua menambah tabel `pengaturan`.
 Untuk instalasi baru, tabel ini sudah ada di `sql/jogjamedia.sql`. Untuk
-instalasi yang sudah berjalan, jalankan sekali `sql/migrasi-pengaturan.sql`
-(aman dijalankan ulang). Bila tabel belum dimigrasi, situs tetap berjalan
-dengan pengaturan default.
+instalasi yang sudah berjalan **tidak perlu import SQL apa pun** — tabel
+dibuat otomatis oleh aplikasi (ronde 3). Bila tabel belum dimigrasi, situs
+tetap berjalan dengan pengaturan default.
+
+## Ronde 3 — Perbaikan Deploy (hosting, blank/500, satu database)
+
+Ditujukan untuk laporan: situs blank/HTTP 500 di Hostinger dan keinginan
+"cukup 1 database, database baru digabung dengan yang lama".
+
+| Berkas | Status | Keterangan |
+|---|---|---|
+| `config/koneksi.php` | Diubah ulang | (1) **Halaman ramah saat koneksi database gagal** — bukan halaman putih 500: menjelaskan penyebab paling umum (kredensial terhapus saat extract ZIP, database belum di-import, MySQL mati) + detail teknis; (2) **kompatibel PHP 7.4+** — `str_starts_with`/`str_contains`/`str_ends_with` diberi pola cadangan; (3) **`config/koneksi-lokal.php`** — berkas override kredensial yang TIDAK ada di ZIP sehingga tidak pernah terhapus saat extract pembaruan; (4) `ASSET_VER` naik ke 2.2. |
+| `includes/fungsi.php` | Diubah | **Migrasi otomatis**: `buat_tabel_pengaturan()` membuat tabel `pengaturan` + nilai default di database yang SUDAH DIPAKAI (sintaks portabel MySQL/SQLite); `pengaturan_semua()` dan `simpan_pengaturan()` memanggilnya bila tabel tidak ada. Jadi update aplikasi **tidak butuh import SQL**. |
+| `admin/pengaturan.php` | Diubah | Simpan pengaturan dibungkus try-catch: bila tabel tak bisa dibuat/dipakai, muncul pesan jelas dengan petunjuk import migrasi — bukan halaman putih. |
+| `sql/jogjamedia.sql` | Diubah ulang | **Dihapus `DROP DATABASE`/`CREATE DATABASE`/`USE`** — dump kini bisa di-import langsung ke database pilihan Anda (cukup 1 database, juga di hosting shared yang melarang membuat database via SQL). Instalasi baru: buat database kosong → pilih → Import. |
+| `sql/migrasi-pengaturan.sql` | Diubah ulang | `USE` dihapus — dijalankan pada database yang SUDAH DIPAKAI situs (data lama aman, tidak ada tabel dihapus). Jadi "database baru digabung dengan yang lama" = pilih database lama → Import berkas ini. Hanya perlu bila hak CREATE dibatasi. |
+| `cek-server.php` | Baru | Halaman diagnosis: versi PHP, ekstensi, status koneksi DB + daftar tabel yang kurang, folder uploads, ada/tidaknya `koneksi-lokal.php`. Untuk menemukan penyebab blank/500 dengan cepat. **Hapus setelah dipakai** (peringatan besar ada di halamannya). |
+
+**Penyebab paling mungkin blank/500 yang dilaporkan:** saat ZIP pembaruan
+di-extract di File Manager, `config/koneksi.php` ikut tertimpa → kredensial
+Hostinger kembali ke bawaan XAMPP (`root`/`jogjamedia`) → koneksi database
+gagal → PDOException tidak tertangani → HTTP 500 halaman putih. Solusi
+sekarang: buat `config/koneksi-lokal.php` sekali (lihat
+`PANDUAN-DEPLOY-HOSTINGER.md` Langkah 4), dan bila koneksi gagal pun halaman
+kini menjelaskan masalahnya, bukan blank.
 
 ## Ronde 2 — Pengaturan Situs (logo, favicon, warna, SEO)
 

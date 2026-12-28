@@ -10,8 +10,10 @@ Aplikasi ini murni **PHP + MySQL** (tanpa framework), jadi kompatibel dengan sem
 | `jogjamedia.zip` | Seluruh kode portal + dashboard admin (unggah ke hosting) |
 | `jogjamedia-hostinger.sql` | Database + data contoh (**tanpa** `CREATE DATABASE` — khusus Hostinger) |
 
-> Penting: file `sql/jogjamedia.sql` di dalam ZIP/repo GitHub adalah versi untuk **XAMPP/MySQL lokal**
-> (berisi `CREATE DATABASE`). Di Hostinger jangan pakai itu — selalu pakai `jogjamedia-hostinger.sql`.
+> Penting: `sql/jogjamedia.sql` **tidak lagi berisi `CREATE DATABASE`/`USE`** sehingga aman
+> di-import langsung ke database Hostinger — buat database kosong, pilih database-nya, lalu Import.
+> Untuk UPDATE aplikasi yang sudah berjalan, **tidak perlu import SQL apa pun** (lihat bagian
+> "Memperbarui Aplikasi" di bawah — tabel pengaturan dibuat otomatis).
 
 ---
 
@@ -60,21 +62,28 @@ Aplikasi ini murni **PHP + MySQL** (tanpa framework), jadi kompatibel dengan sem
 
 ## Langkah 4 — Sambungkan Kode ke Database
 
-1. Di File Manager, buka **`config/koneksi.php`** → klik **Edit**.
-2. Ubah tiga baris konstanta (biarkan `DB_HOST` tetap `'localhost'`):
+1. Di File Manager, masuk folder **`config`** → klik kanan → **New File** →
+   beri nama **`koneksi-lokal.php`** → klik kanan berkas itu → **Edit**, isi:
 
    ```php
-   define('DB_USER', 'u123456789_admin');      // sebelumnya 'root'
-   define('DB_PASS', 'passwordDBAnda');         // sebelumnya ''
-   define('DB_NAME', 'u123456789_jogjamedia');  // sebelumnya 'jogjamedia'
+   <?php
+   define('DB_HOST', 'localhost');
+   define('DB_USER', 'u123456789_admin');      // username database Hostinger Anda
+   define('DB_PASS', 'passwordDBAnda');         // password database Anda
+   define('DB_NAME', 'u123456789_jogjamedia');  // nama database Hostinger Anda
    ```
 
-3. **Save**, lalu buka domain Anda — beranda harus tampil lengkap dengan gambar.
+2. **Save**, lalu buka domain Anda — beranda harus tampil lengkap dengan gambar.
+
+> **Kenapa `koneksi-lokal.php`?** Berkas ini **tidak ada di ZIP**, jadi saat Anda
+> meng-extract ZIP pembaruan di masa depan, kredensial database Anda **tidak akan
+> terhapus**. Berandalan lama meng-edit `koneksi.php` membuat situs blank/500
+> setiap kali update karena kredensial ikut tertimpa nilai bawaan.
 
 ## Langkah 5 — Versi PHP & Izin Folder
 
 1. hPanel → **Websites** → situs Anda → **PHP Configuration** → pilih **PHP 8.1, 8.2, atau 8.3**
-   (kode memakai sintaks PHP 8, mis. `str_starts_with`; versi di bawah 8.0 akan error).
+   (minimum kini PHP 7.4 — fungsi PHP 8 sudah ada pola cadangannya — tetapi 8.1+ disarankan).
 2. Di halaman yang sama pastikan `upload_max_filesize` ≥ **8M** dan `post_max_size` ≥ **8M**
    (form admin membatasi cover 5 MB).
 3. Folder **`uploads/`** harus bisa ditulis agar upload cover dari dashboard sukses.
@@ -118,6 +127,23 @@ Aplikasi ini murni **PHP + MySQL** (tanpa framework), jadi kompatibel dengan sem
 
 ---
 
+## Memperbarui Aplikasi yang Sudah Terpasang (Update)
+
+Untuk meng-update ke versi baru (mis. dari ZIP pembaruan di GitHub):
+
+1. Di File Manager, **extract ZIP pembaruan** ke `public_html` (timpa berkas lama).
+   Kredensial database Anda aman selama tersimpan di `config/koneksi-lokal.php`.
+2. **Cukup 1 database** — tidak perlu buat database baru dan **tidak perlu import SQL**.
+   Tabel `pengaturan` (fitur Pengaturan Situs: logo, favicon, warna, SEO) dibuat
+   **otomatis** di database yang sudah ada saat pertama kali dipakai.
+3. Jika ingin memasang tabelnya manual (mis. hak CREATE database dibatasi):
+   phpMyAdmin → **klik database lama Anda** → Import → `sql/migrasi-pengaturan.sql`.
+   Aman dijalankan ulang; tidak ada data yang dihapus.
+4. Situs masih blank/500? Buka **`cek-server.php`** di browser
+   (`https://domainanda.com/cek-server.php`) — halaman diagnosis menunjukkan versi PHP,
+   status koneksi database, dan tabel yang kurang. **Hapus berkas ini setelah masalah selesai.**
+5. Tekan **Ctrl+F5** di browser bila tampilan terlihat tidak berubah (cache CSS lama).
+
 ## Checklist Akhir
 
 - [ ] Beranda tampil dengan gambar & ticker "Terkini"
@@ -125,6 +151,7 @@ Aplikasi ini murni **PHP + MySQL** (tanpa framework), jadi kompatibel dengan sem
 - [ ] `admin/login.php` bisa masuk dengan akun demo
 - [ ] Tulis berita baru + upload cover dari dashboard sukses
 - [ ] Password demo sudah diganti dan `ganti-password.php` sudah dihapus
+- [ ] `cek-server.php` sudah dihapus setelah dipakai
 
 ## Alternatif: Deploy via Git
 
@@ -141,9 +168,9 @@ Cocok kalau Anda sering memperbarui kode — tinggal *pull* ulang tiap perubahan
 | Gejala | Penyebab & solusi |
 |---|---|
 | `Access denied for user ...` | `DB_USER`/`DB_PASS`/`DB_NAME` di `config/koneksi.php` belum sesuai nama berprefix `u123...` |
-| Halaman kosong / error 500 | Versi PHP < 8.0 → ubah ke 8.1+; detail error ada di hPanel → Advanced → **PHP Error Log** |
+| Halaman kosong / error 500 | Buka `cek-server.php` untuk diagnosis. Penyebab umum: kredensial DB terhapus saat extract ZIP → buat `config/koneksi-lokal.php`; atau PHP < 7.4 → ubah ke 8.1+. Kini koneksi DB gagal menampilkan halaman penjelasan, bukan putih |
 | Beranda tampil tapi gambar kosong | Folder `uploads/` tidak ikut terunggah atau permission salah → pastikan `uploads/` ada, chmod 755/775 |
-| Import SQL gagal "CREATE DATABASE command denied" | Anda memakai `sql/jogjamedia.sql` (versi XAMPP) — gunakan `jogjamedia-hostinger.sql` |
+| Menu Pengaturan menyimpan gagal | Tabel `pengaturan` belum ada & hak CREATE dibatasi → phpMyAdmin, pilih database lama, Import `sql/migrasi-pengaturan.sql` (cukup 1 database, data aman) |
 | Komentar pengunjung tidak muncul | Wajar: statusnya *pending* — setujui lewat dashboard → menu Komentar |
 | Tampilan berantakan / CSS rusak | Struktur folder tidak sesuai Pilihan A atau B; `BASE_URL` otomatis — jangan di-hardcode |
 | Upload cover ditolak | `upload_max_filesize` < 5M → naikkan di PHP Configuration |

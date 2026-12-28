@@ -89,16 +89,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logo_final    = $hapus_logo ? '' : ($logo_baru ?? $logo_lama);
         $favicon_final = $hapus_favicon ? '' : ($favicon_baru ?? $favicon_lama);
 
-        simpan_pengaturan([
-            'logo'          => $logo_final,
-            'favicon'       => $favicon_final,
-            'warna_utama'   => $warna_utama,
-            'warna_gelap'   => $warna_gelap,
-            'seo_judul'     => $seo_judul,
-            'seo_deskripsi' => $seo_deskripsi,
-            'seo_keywords'  => $seo_keywords,
-        ]);
+        try {
+            simpan_pengaturan([
+                'logo'          => $logo_final,
+                'favicon'       => $favicon_final,
+                'warna_utama'   => $warna_utama,
+                'warna_gelap'   => $warna_gelap,
+                'seo_judul'     => $seo_judul,
+                'seo_deskripsi' => $seo_deskripsi,
+                'seo_keywords'  => $seo_keywords,
+            ]);
+        } catch (Throwable $e) {
+            $kesalahan[] = 'Gagal menyimpan pengaturan ke database. Coba jalankan '
+                . 'sql/migrasi-pengaturan.sql di phpMyAdmin pada database situs Anda '
+                . '(rincian teknis: ' . $e->getMessage() . ')';
+        }
 
+        if (empty($kesalahan)) {
         // Hapus berkas lama yang digantikan atau di-reset (hanya milik aplikasi)
         $berkas_diganti = [];
         if (($logo_baru !== null && $logo_baru !== $logo_lama) || ($hapus_logo && $logo_lama !== ''))    $berkas_diganti[] = $logo_lama;
@@ -111,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         flash_set('Pengaturan situs berhasil disimpan.');
         redirect(u('admin/pengaturan.php'));
+        }
     }
 
     // Gagal: tampilkan kembali nilai terisi
