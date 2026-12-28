@@ -95,6 +95,15 @@ jogjamedia/
 - **berita** — artikel (FK kategori & admin, status draft/publish, flag headline/sorotan, views)
 - **komentar** — komentar pengunjung (status pending/disetujui/ditolak)
 
+## Deploy ke Hostinger
+
+Panduan lengkap langkah demi langkah (buat database hPanel, import SQL versi Hostinger,
+unggah ke `public_html`, sambungkan koneksi, domain & SSL, ganti password demo)
+ada di berkas **[PANDUAN-DEPLOY-HOSTINGER.md](PANDUAN-DEPLOY-HOSTINGER.md)**.
+
+> Catatan: `sql/jogjamedia.sql` untuk XAMPP/MySQL lokal; untuk Hostinger gunakan varian
+> **tanpa** `CREATE DATABASE` (lihat panduan deploy).
+
 ## Catatan Keamanan (untuk produksi)
 
 - Semua query memakai **prepared statement** — bebas SQL injection.
