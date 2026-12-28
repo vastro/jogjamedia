@@ -21,12 +21,16 @@ dan validasi unggahan gambar, sehingga cukup aman untuk latihan/proyek nyata ska
 ### Dashboard admin (`/admin/`)
 | Menu | File | Keterangan |
 |---|---|---|
-| Login | `admin/login.php` | Sesi PHP + `password_verify` |
+| Login | `admin/login.php` | Sesi PHP + `password_verify`, tautan **Lupa password** & **Buat akun** |
+| Lupa Password | `admin/lupa-password.php` | Reset password dengan verifikasi username + email terdaftar (tanpa SMTP) |
+| Buat Akun | `admin/buat-akun.php` | Registrasi akun baru (peran admin/editor), password di-hash otomatis |
 | Dashboard | `admin/index.php` | Statistik (berita, draft, pembaca, komentar pending), grafik pembaca per rubrik |
 | Kelola Berita | `admin/berita.php` | Filter & cari, publish/draft, headline, sorotan, hapus |
-| Tulis/Edit | `admin/berita-form.php` | Slug otomatis, unggah cover (JPG/PNG/WEBP maks 5 MB), tags, headline/sorotan |
+| Tulis/Edit | `admin/berita-form.php` | **Editor teks kaya** (tebal, judul, daftar, kutipan, tautan, unggah gambar, mode HTML, hitung kata), slug otomatis, unggah cover (JPG/PNG/WEBP maks 5 MB), tags, headline/sorotan |
 | Kategori | `admin/kategori.php` | Tambah/edit/hapus kategori (terproteksi jika masih ada berita) |
 | Komentar | `admin/komentar.php` | Tab pending/disetujui/ditolak, setujui/tolak/hapus |
+| Akun | `admin/akun.php` | Daftar akun; admin: tambah/hapus akun; semua pengguna: ubah password sendiri |
+| Unggah Gambar Editor | `admin/upload-gambar.php` | Endpoint JSON untuk gambar di dalam isi berita (validasi MIME, maks 5 MB) |
 
 ---
 
@@ -50,14 +54,19 @@ dan validasi unggahan gambar, sehingga cukup aman untuk latihan/proyek nyata ska
 5. **Buka portal**: `http://localhost/jogjamedia/`
 6. **Masuk dashboard**: `http://localhost/jogjamedia/admin/login.php`
 
-### Akun demo
-| Peran | Username | Password |
-|---|---|---|
-| Administrator | `admin` | `admin123` |
-| Editor | `editor` | `editor123` |
+### Akun admin
 
-> Ganti password demo setelah dipakai serius: jalankan
-> `password_hash('passwordBaru', PASSWORD_DEFAULT)` lalu UPDATE tabel `admin`.
+Tidak ada lagi kredensial demo yang ditampilkan di halaman login. Cara mengelola akun:
+
+- **Masuk** — `admin/login.php` dengan username/email + password.
+- **Lupa password** — tautan "Lupa password?" pada halaman login: verifikasi
+  username + email terdaftar, lalu pasang password baru.
+- **Buat akun** — tautan "Buat akun" pada halaman login, atau menu **Akun →
+  Tambah Akun** di dashboard (khusus administrator).
+- **Kelola akun** — menu **Akun** di sidebar: daftar akun, tambah/hapus akun
+  (administrator), dan **Ubah Password Saya** untuk semua peran.
+- Password disimpan sebagai hash `password_hash()` / diverifikasi
+  `password_verify()` — tidak pernah disimpan sebagai teks polos.
 
 ---
 
@@ -66,17 +75,22 @@ dan validasi unggahan gambar, sehingga cukup aman untuk latihan/proyek nyata ska
 ```
 jogjamedia/
 ├── admin/               # Dashboard admin
-│   ├── includes/kerangka.php   # Sidebar, header, proteksi sesi
+│   ├── includes/kerangka.php   # Sidebar, header, proteksi sesi, helper akun
 │   ├── index.php               # Dashboard statistik
 │   ├── login.php / logout.php
+│   ├── lupa-password.php       # Reset password (verifikasi username + email)
+│   ├── buat-akun.php           # Registrasi akun baru
+│   ├── akun.php                # Kelola akun + ubah password sendiri
+│   ├── upload-gambar.php       # Endpoint unggah gambar editor (JSON)
 │   ├── berita.php              # Daftar + aksi
-│   ├── berita-form.php         # Tulis/edit + upload cover
+│   ├── berita-form.php         # Tulis/edit (editor teks kaya) + upload cover
 │   ├── kategori.php            # CRUD kategori
 │   └── komentar.php            # Moderasi komentar
 ├── assets/
 │   ├── css/style.css           # Tema portal
 │   ├── css/admin.css           # Tema admin
 │   ├── js/admin.js             # Auto-slug, konfirmasi, pratinjau
+│   ├── js/editor.js            # Editor teks kaya isi berita (mandiri, tanpa CDN)
 │   └── img/favicon.svg
 ├── config/koneksi.php   # Koneksi PDO + BASE_URL otomatis
 ├── includes/
@@ -95,19 +109,13 @@ jogjamedia/
 - **berita** — artikel (FK kategori & admin, status draft/publish, flag headline/sorotan, views)
 - **komentar** — komentar pengunjung (status pending/disetujui/ditolak)
 
-## Deploy ke Hostinger
-
-Panduan lengkap langkah demi langkah (buat database hPanel, import SQL versi Hostinger,
-unggah ke `public_html`, sambungkan koneksi, domain & SSL, ganti password demo)
-ada di berkas **[PANDUAN-DEPLOY-HOSTINGER.md](PANDUAN-DEPLOY-HOSTINGER.md)**.
-
-> Catatan: `sql/jogjamedia.sql` untuk XAMPP/MySQL lokal; untuk Hostinger gunakan varian
-> **tanpa** `CREATE DATABASE` (lihat panduan deploy).
-
 ## Catatan Keamanan (untuk produksi)
 
 - Semua query memakai **prepared statement** — bebas SQL injection.
 - Output HTML di-escape lewat `esc()` — bebas XSS dari data pengguna.
 - Upload gambar divalidasi **MIME asli** (finfo), bukan ekstensi, dibatasi 5 MB.
-- Ganti kredensial demo, aktifkan HTTPS, dan batasi `DISPLAY_ERRORS`
-  sebelum dipublikasikan ke internet.
+- HTML dari editor isi berita dibersihkan **daftar putih tag & atribut**
+  (`bersihkan_html()` berbasis DOMDocument) sebelum disimpan dan ditampilkan.
+- Halaman **Buat Akun** bersifat publik sesuai permintaan; untuk produksi serius,
+  batasi dengan undangan/link khusus atau CAPTCHA, aktifkan HTTPS, dan batasi
+  `DISPLAY_ERRORS` sebelum dipublikasikan ke internet.

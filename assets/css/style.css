@@ -218,6 +218,16 @@ button { font: inherit; cursor: pointer; }
 .artikel-lengkap figcaption { font-size: 12px; color: var(--muted); padding-top: 8px; }
 .isi-artikel p { margin-bottom: 16px; line-height: 1.9; text-align: justify; font-size: 15.5px; }
 .isi-artikel p:first-of-type::first-letter { font-size: 1.1em; font-weight: 700; }
+.isi-artikel h2, .isi-artikel h3 { margin: 26px 0 12px; line-height: 1.35; }
+.isi-artikel h2 { font-size: 22px; }
+.isi-artikel h3 { font-size: 18px; }
+.isi-artikel ul, .isi-artikel ol { margin: 0 0 16px; padding-left: 26px; line-height: 1.85; font-size: 15.5px; }
+.isi-artikel li { margin-bottom: 6px; }
+.isi-artikel blockquote { margin: 0 0 16px; padding: 12px 18px; border-left: 4px solid var(--brand); background: #faf7f7; border-radius: 0 8px 8px 0; font-style: italic; color: #44403c; }
+.isi-artikel img { max-width: 100%; height: auto; border-radius: 10px; margin: 8px 0; }
+.isi-artikel a { color: var(--brand); }
+.isi-artikel table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14.5px; }
+.isi-artikel th, .isi-artikel td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 4px; border-top: 1px solid var(--line); margin-top: 18px; }
 .tag-list a { background: var(--brand-light); color: var(--brand); font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
 .tag-list a:hover { background: var(--brand); color: #fff; }

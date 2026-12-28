@@ -16,6 +16,7 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
         'berita'    => ['berita.php', 'Kelola Berita', '&#9998;'],
         'kategori'  => ['kategori.php', 'Kategori', '&#9737;'],
         'komentar'  => ['komentar.php', 'Komentar', '&#9993;'],
+        'akun'      => ['akun.php', 'Akun', '&#128100;'],
     ];
 
     $aktif_kelas = static fn(string $key): string => $key === $menu_aktif ? ' class="aktif"' : '';
@@ -54,6 +55,9 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
         <span>&#9993;</span> Komentar
         <?php if ($pending > 0): ?><span class="lencana"><?= $pending ?></span><?php endif; ?>
       </a>
+      <a href="<?= u('admin/akun.php') ?>"<?= $aktif_kelas('akun') ?>>
+        <span>&#128100;</span> Akun
+      </a>
       <div class="grup">Situs</div>
       <a href="<?= u() ?>" target="_blank" rel="noopener"><span>&#10148;</span> Lihat Portal</a>
       <a href="<?= u('admin/login.php') ?>"><span>&#8689;</span> Halaman Login</a>
@@ -78,11 +82,14 @@ function admin_kepala(string $judul, string $menu_aktif = ''): void
 <?php
 }
 
-function admin_ekor(): void
+function admin_ekor(array $skrip_tambahan = []): void
 {
     ?>
   </main>
 </div>
+<?php foreach ($skrip_tambahan as $skrip): ?>
+<script src="<?= u($skrip) ?>"></script>
+<?php endforeach; ?>
 <script src="<?= u('assets/js/admin.js') ?>"></script>
 </body>
 </html>

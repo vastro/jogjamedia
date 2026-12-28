@@ -55,6 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h1>Masuk ke Dashboard</h1>
     <p class="sub">Kelola berita, kategori, dan komentar portal.</p>
 
+    <?php if ($flash = flash_ambil()): ?>
+    <div class="pemberitahuan"><?= esc($flash) ?></div>
+    <?php endif; ?>
+
     <?php if ($error): ?>
     <div class="pemberitahuan merah"><?= esc($error) ?></div>
     <?php endif; ?>
@@ -67,8 +71,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <button class="btn" type="submit">Masuk &rarr;</button>
 
+    <div class="tautan-login">
+      <a href="<?= u('admin/lupa-password.php') ?>">Lupa password?</a>
+      <span>&bull;</span>
+      <a href="<?= u('admin/buat-akun.php') ?>">Buat akun</a>
+    </div>
     <p class="catatan">
-      Akun demo: <strong>admin / admin123</strong> &bull; <strong>editor / editor123</strong><br>
       <a href="<?= u() ?>" style="color:var(--brand);font-weight:700">&larr; Kembali ke portal</a>
     </p>
   </form>

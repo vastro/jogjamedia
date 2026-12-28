@@ -112,6 +112,103 @@ function paragraf(string $isi): string
     return $html;
 }
 
+/**
+ * Bersihkan HTML isi berita (hasil editor) agar aman ditampilkan:
+ * hanya tag & atribut pada daftar putih yang dipertahankan.
+ */
+function bersihkan_html(string $html): string
+{
+    $html = trim($html);
+    if ($html === '') return '';
+
+    $izin_tag = [
+        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'del', 'sub', 'sup', 'hr',
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre',
+        'ul', 'ol', 'li', 'a', 'img', 'figure', 'figcaption', 'span', 'div',
+        'table', 'thead', 'tbody', 'tr', 'th', 'td', 'caption',
+    ];
+    $izin_attr = [
+        'a'   => ['href', 'title', 'target', 'rel'],
+        'img' => ['src', 'alt', 'title', 'width', 'height', 'loading'],
+        'td'  => ['colspan', 'rowspan'],
+        'th'  => ['colspan', 'rowspan'],
+    ];
+
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+
+    $badan = $doc->getElementsByTagName('body')->item(0);
+    if (!$badan) return esc($html); // gagal parsing: tampilkan sebagai teks polos
+
+    $proses = function ($node) use (&$proses, $izin_tag, $izin_attr) {
+        // iterasi mundur: indeks tetap valid saat node dihapus/dipindah
+        for ($i = $node->childNodes->length - 1; $i >= 0; $i--) {
+            $anak = $node->childNodes->item($i);
+
+            // hapus komentar & instruksi proses
+            if ($anak->nodeType === XML_COMMENT_NODE || $anak->nodeType === XML_PI_NODE) {
+                $node->removeChild($anak);
+                continue;
+            }
+            if ($anak->nodeType !== XML_ELEMENT_NODE) continue;
+
+            $tag = strtolower($anak->tagName);
+
+            // Tag di luar daftar putih (mis. script/style/iframe): buang seluruh
+            // isinya agar teks di dalamnya tidak lolos.
+            if (!in_array($tag, $izin_tag, true)) {
+                $node->removeChild($anak);
+                continue;
+            }
+
+            // Atribut: hanya daftar putih per tag
+            for ($j = $anak->attributes->length - 1; $j >= 0; $j--) {
+                $attr  = $anak->attributes->item($j);
+                $nama  = strtolower($attr->nodeName);
+                $boleh = $izin_attr[$tag] ?? [];
+                if (!in_array($nama, $boleh, true)) {
+                    $anak->removeAttributeNode($attr);
+                    continue;
+                }
+                // href/src: tolak skema berbahaya (javascript:, data:, dst.);
+                // path relatif seperti "uploads/foto.png" tetap diperbolehkan
+                if ($nama === 'href' || $nama === 'src') {
+                    $nilai = trim($attr->nodeValue);
+                    if (preg_match('/^(\s*(?:javascript|data|vbscript|file|blob)\s*:)/i', $nilai)) {
+                        $anak->removeAttributeNode($attr);
+                    }
+                }
+            }
+
+            $proses($anak);
+        }
+    };
+    $proses($badan);
+
+    $bagian = [];
+    foreach ($badan->childNodes as $anak) {
+        $bagian[] = $doc->saveHTML($anak);
+    }
+    return trim(implode('', $bagian));
+}
+
+/** Pola deteksi HTML "sungguhan" (nama tag dikenal) — membedakan konten editor
+ *  dari teks polos konten lama, mis. "5 < 10" atau "<dua>" tidak dianggap tag. */
+const POLA_TAG_HTML = '/<\/?(?:p|div|span|br|b|strong|i|em|u|s|strike|del|ins|sub|sup|hr|h[1-6]|blockquote|pre|ul|ol|li|a|img|figure|figcaption|table|thead|tbody|tr|th|td|caption|font|section|article|mark|small|center)\b[\s>\/]/i';
+
+/**
+ * Tampilkan isi berita di halaman publik:
+ * konten editor (HTML) dibersihkan dulu; konten lama (teks polos) tetap
+ * dirapikan menjadi paragraf.
+ */
+function tampilkan_isi(string $isi): string
+{
+    if (trim($isi) === '') return '';
+    return preg_match(POLA_TAG_HTML, $isi) ? bersihkan_html($isi) : paragraf($isi);
+}
+
 function tags_array(?string $tags): array
 {
     if (!$tags) return [];
@@ -135,6 +232,37 @@ function admin_aktif(): ?array
 function wajib_admin(): void
 {
     if (!admin_aktif()) redirect(u('admin/login.php'));
+}
+
+/* ------------------------------ Akun admin ------------------------------ */
+
+/** Validasi data akun; kembalikan daftar pesan kesalahan (kosong = valid). */
+function validasi_akun(string $nama, string $username, string $email, string $password, string $konfirmasi, string $role, int $abaikan_id = 0): array
+{
+    $kesalahan = [];
+    if ($nama === '') $kesalahan[] = 'Nama lengkap wajib diisi.';
+    if ($username === '') {
+        $kesalahan[] = 'Username wajib diisi.';
+    } elseif (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $username)) {
+        $kesalahan[] = 'Username hanya boleh huruf, angka, dan garis bawah (3–50 karakter).';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $kesalahan[] = 'Format email tidak valid.';
+    if (strlen($password) < 6) $kesalahan[] = 'Password minimal 6 karakter.';
+    if ($password !== $konfirmasi) $kesalahan[] = 'Konfirmasi password tidak sama.';
+    if (!in_array($role, ['admin', 'editor'], true)) $kesalahan[] = 'Peran akun tidak dikenal.';
+    if ($kesalahan) return $kesalahan;
+
+    $st = db()->prepare('SELECT id FROM admin WHERE (username = ? OR email = ?) AND id <> ? LIMIT 1');
+    $st->execute([$username, $email, $abaikan_id]);
+    if ($st->fetch()) $kesalahan[] = 'Username atau email sudah dipakai akun lain.';
+    return $kesalahan;
+}
+
+/** Simpan akun baru ke tabel admin (password di-hash otomatis). */
+function buat_akun(string $nama, string $username, string $email, string $password, string $role): void
+{
+    $st = db()->prepare('INSERT INTO admin (nama, username, email, password, role) VALUES (?, ?, ?, ?, ?)');
+    $st->execute([$nama, $username, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
 }
 
 /* ------------------------------ Query berita ------------------------------ */

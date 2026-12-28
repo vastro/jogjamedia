@@ -30,8 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kesalahan = [];
     if ($judul === '') $kesalahan[] = 'Judul wajib diisi.';
     if ($ringkasan === '') $kesalahan[] = 'Ringkasan wajib diisi.';
-    if ($isi === '') $kesalahan[] = 'Isi berita wajib diisi.';
+    $isi_polos = trim(strip_tags($isi));
+    if ($isi === '' || ($isi_polos === '' && stripos($isi, '<img') === false)) $kesalahan[] = 'Isi berita wajib diisi.';
     if ($kategori <= 0) $kesalahan[] = 'Kategori wajib dipilih.';
+
+    // Rapikan & amankan HTML hasil editor sebelum disimpan
+    $isi = bersihkan_html($isi);
 
     // Cek slug unik
     $st = db()->prepare('SELECT id FROM berita WHERE slug = ? AND id <> ? LIMIT 1');
@@ -131,8 +135,41 @@ admin_kepala($berita ? 'Edit Berita' : 'Tulis Berita Baru', 'berita');
       <label>Ringkasan * <span class="ket-label">(tampil di kartu berita, maksimal ±400 karakter)</span></label>
       <textarea name="ringkasan" rows="3" required maxlength="400" placeholder="Ringkasan singkat 2–3 kalimat…"><?= esc($berita['ringkasan'] ?? '') ?></textarea>
 
-      <label>Isi Berita * <span class="ket-label">(pisahkan paragraf dengan enter)</span></label>
-      <textarea name="isi" id="isi" rows="14" required placeholder="Tulis isi berita lengkap di sini…"><?= esc($berita['isi'] ?? '') ?></textarea>
+      <label>Isi Berita * <span class="ket-label">(gunakan bilah alat: tebal, judul, daftar, tautan, gambar)</span></label>
+      <div class="editor-isi" data-base="<?= esc(BASE_URL) ?>" data-endpoint="<?= esc(u('admin/upload-gambar.php')) ?>">
+        <div class="editor-toolbar">
+          <button type="button" data-cmd="bold" title="Tebal"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="Miring"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Garis bawah"><u>U</u></button>
+          <button type="button" data-cmd="strikeThrough" title="Coret"><s>S</s></button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-block="h2" title="Judul bagian (H2)">H2</button>
+          <button type="button" data-block="h3" title="Sub-judul (H3)">H3</button>
+          <button type="button" data-block="p" title="Paragraf normal">P</button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-cmd="insertUnorderedList" title="Daftar poin">&bull;</button>
+          <button type="button" data-cmd="insertOrderedList" title="Daftar bernomor">1.</button>
+          <button type="button" data-block="blockquote" title="Kutipan">&#10077;</button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-align="Left" title="Rata kiri">Kiri</button>
+          <button type="button" data-align="Center" title="Rata tengah">Tengah</button>
+          <button type="button" data-align="Right" title="Rata kanan">Kanan</button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-cmd="createLink" title="Sisipkan tautan">&#128279; Tautan</button>
+          <button type="button" data-gambar title="Unggah gambar dari komputer">&#128444; Gambar</button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-cmd="undo" title="Urungkan">&#8630;</button>
+          <button type="button" data-cmd="redo" title="Ulangi">&#8631;</button>
+          <button type="button" data-cmd="removeFormat" title="Bersihkan format teks terpilih">&#10007; Format</button>
+          <span class="pemisah-alat"></span>
+          <button type="button" data-mode-toggle title="Lihat / sunting kode HTML">&lt;/&gt; HTML</button>
+        </div>
+        <div class="editor-area" contenteditable="true" aria-label="Isi berita"></div>
+        <textarea class="editor-sumber" aria-label="Kode HTML isi berita" spellcheck="false"></textarea>
+        <div class="editor-hitung"><span>Format kaya: tebal, miring, judul, daftar, kutipan, tautan, dan gambar.</span><span class="nilai"></span></div>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
+      <textarea name="isi" id="isi" hidden></textarea>
 
       <label>Tags <span class="ket-label">(pisahkan dengan koma)</span></label>
       <input type="text" name="tags" maxlength="255" value="<?= esc($berita['tags'] ?? '') ?>" placeholder="art jog, seni budaya, festival">
@@ -169,4 +206,4 @@ admin_kepala($berita ? 'Edit Berita' : 'Tulis Berita Baru', 'berita');
   </div>
 </form>
 
-<?php admin_ekor(); ?>
+<?php admin_ekor(['assets/js/editor.js']); ?>

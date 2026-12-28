@@ -73,7 +73,7 @@ portal_kepala($b['judul'], potong($b['ringkasan'], 155), u('artikel.php?slug=' .
       </figure>
 
       <div class="isi-artikel">
-        <?= paragraf($b['isi']) ?>
+        <?= tampilkan_isi($b['isi']) ?>
       </div>
 
       <?php if ($tags): ?>
